@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Details - Food Delivery</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="header-content">
+          <h1><i class="fas fa-receipt"></i> Order Details</h1>
+          <nav class="nav-links">
+            <a th:href="@{/orders}" class="nav-link">All Orders</a>
+            <a th:href="@{/orders/new}" class="nav-link">New Order</a>
+            <a href="http://localhost:8081" class="nav-link">Auth Service</a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Alert Messages -->
+        <div th:if="${success}" class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          <span th:text="${success}"></span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span th:text="${error}"></span>
+        </div>
+
+        <div class="order-detail-container">
+          <div class="order-summary-card">
+            <div class="order-header">
+              <div class="order-title">
+                <h2>Order #<span th:text="${order.id}"></span></h2>
+                <div
+                  class="order-status"
+                  th:classappend="${order.status.name().toLowerCase()}"
+                >
+                  <i class="fas fa-circle"></i>
+                  <span th:text="${order.status}"></span>
+                </div>
+              </div>
+              <div class="order-amount">
+                <span class="amount-label">Total Amount</span>
+                <span class="amount-value"
+                  >$<span
+                    th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}"
+                  ></span
+                ></span>
+              </div>
+            </div>
+
+            <div class="order-info-grid">
+              <div class="info-section">
+                <h3><i class="fas fa-user"></i> Customer Information</h3>
+                <div class="info-item">
+                  <span class="label">Customer ID:</span>
+                  <span th:text="${order.userId}"></span>
+                </div>
+              </div>
+
+              <div class="info-section">
+                <h3><i class="fas fa-store"></i> Restaurant Information</h3>
+                <div class="info-item">
+                  <span class="label">Restaurant ID:</span>
+                  <span th:text="${order.restaurantId}"></span>
+                </div>
+              </div>
+
+              <div class="info-section">
+                <h3>
+                  <i class="fas fa-map-marker-alt"></i> Delivery Information
+                </h3>
+                <div class="info-item">
+                  <span class="label">Address:</span>
+                  <span th:text="${order.deliveryAddress}"></span>
+                </div>
+              </div>
+
+              <div class="info-section">
+                <h3><i class="fas fa-clock"></i> Order Timeline</h3>
+                <div class="info-item">
+                  <span class="label">Created:</span>
+                  <span
+                    th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm')}"
+                  ></span>
+                </div>
+                <div class="info-item">
+                  <span class="label">Last Updated:</span>
+                  <span
+                    th:text="${#temporals.format(order.updatedAt, 'MMM dd, yyyy HH:mm')}"
+                  ></span>
+                </div>
+              </div>
+            </div>
+
+            <div th:if="${order.notes}" class="notes-section">
+              <h3><i class="fas fa-sticky-note"></i> Order Notes</h3>
+              <p th:text="${order.notes}"></p>
+            </div>
+
+            <!-- Order Items -->
+            <div th:if="${order.orderItems}" class="order-items-section">
+              <h3><i class="fas fa-shopping-cart"></i> Order Items</h3>
+              <div class="items-list">
+                <div th:each="item : ${order.orderItems}" class="order-item">
+                  <div class="item-details">
+                    <span class="item-name" th:text="${item.itemName}"></span>
+                    <span class="item-quantity"
+                      >Qty: <span th:text="${item.quantity}"></span
+                    ></span>
+                    <span class="item-price"
+                      >$<span
+                        th:text="${#numbers.formatDecimal(item.price, 1, 2)}"
+                      ></span>
+                      each</span
+                    >
+                  </div>
+                  <div class="item-subtotal">
+                    $<span
+                      th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}"
+                    ></span>
+                  </div>
+                  <div
+                    th:if="${item.specialInstructions}"
+                    class="item-instructions"
+                  >
+                    <i class="fas fa-comment-alt"></i>
+                    <span th:text="${item.specialInstructions}"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-section">
+              <div
+                class="status-update"
+                th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED'}"
+              >
+                <h4>Update Order Status</h4>
+                <form
+                  th:action="@{/orders/{id}/status(id=${order.id})}"
+                  method="post"
+                  class="status-form"
+                >
+                  <select name="status" class="status-select" required>
+                    <option value="">Select New Status</option>
+                    <option
+                      th:each="status : ${orderStatuses}"
+                      th:value="${status}"
+                      th:text="${status}"
+                      th:disabled="${status == order.status}"
+                    ></option>
+                  </select>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Update Status
+                  </button>
+                </form>
+              </div>
+
+              <div class="action-buttons">
+                <a th:href="@{/orders}" class="btn btn-outline">
+                  <i class="fas fa-arrow-left"></i> Back to Orders
+                </a>
+
+                <form
+                  th:if="${order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED'}"
+                  th:action="@{/orders/{id}/cancel(id=${order.id})}"
+                  method="post"
+                  class="inline-form"
+                  onsubmit="return confirm('Are you sure you want to cancel this order?')"
+                >
+                  <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Cancel Order
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Auto-hide alerts after 5 seconds
+      setTimeout(() => {
+        const alerts = document.querySelectorAll(".alert");
+        alerts.forEach((alert) => {
+          alert.style.opacity = "0";
+          setTimeout(() => alert.remove(), 300);
+        });
+      }, 5000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - FoodieExpress</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="dashboard-nav">
+      <div class="nav-container">
+        <div class="nav-logo">
+          <i class="fas fa-utensils"></i>
+          <span>FoodieExpress</span>
+        </div>
+        <div class="nav-menu">
+          <a href="/dashboard" class="nav-link active">
+            <i class="fas fa-tachometer-alt"></i>
+            Dashboard
+          </a>
+          <a href="http://localhost:8084/orders" class="nav-link" target="_blank" rel="noopener noreferrer" onclick="goToOrders(); return true;" title="Click to open Order Management System">
+            <i class="fas fa-shopping-cart"></i>
+            Orders
+          </a>
+          <a href="/profile" class="nav-link">
+            <i class="fas fa-user"></i>
+            Profile
+          </a>
+          <div class="nav-dropdown">
+            <a
+              href="#"
+              class="nav-link dropdown-toggle"
+              onclick="toggleDropdown()"
+            >
+              <i class="fas fa-user-circle"></i>
+              <span th:text="${user.firstName + ' ' + user.lastName}"
+                >User Name</span
+              >
+              <i class="fas fa-chevron-down"></i>
+            </a>
+            <div class="dropdown-menu" id="userDropdown">
+              <a href="/profile" class="dropdown-item">
+                <i class="fas fa-cog"></i>
+                Settings
+              </a>
+              <a href="/logout" class="dropdown-item">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+      <div class="container">
+        <!-- Flash Messages -->
+        <div th:if="${successMessage}" class="alert alert-success">
+          <i class="fas fa-check-circle"></i>
+          <span th:text="${successMessage}"></span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-error">
+          <i class="fas fa-exclamation-circle"></i>
+          <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+          <div class="welcome-content">
+            <h1>
+              Welcome back, <span th:text="${user.firstName}">User</span>! 👋
+            </h1>
+            <p>Ready to order some delicious food? Let's get started!</p>
+          </div>
+          <div class="welcome-actions">
+            <a href="#" class="btn btn-primary">
+              <i class="fas fa-search"></i>
+              Browse Restaurants
+            </a>
+            <a href="http://localhost:8084/orders" class="btn btn-secondary">
+              <i class="fas fa-history"></i>
+              Order History
+            </a>
+          </div>
+        </section>
+
+        <!-- Stats Cards -->
+        <section class="stats-section">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-shopping-cart"></i>
+              </div>
+              <div class="stat-info">
+                <h3>12</h3>
+                <p>Total Orders</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-heart"></i>
+              </div>
+              <div class="stat-info">
+                <h3>8</h3>
+                <p>Favorite Restaurants</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+              <div class="stat-info">
+                <h3>$234</h3>
+                <p>Total Spent</p>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">
+                <i class="fas fa-star"></i>
+              </div>
+              <div class="stat-info">
+                <h3>4.8</h3>
+                <p>Average Rating</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="quick-actions">
+          <h2>Quick Actions</h2>
+          <div class="actions-grid">
+            <div class="action-card">
+              <div class="action-icon">
+                <i class="fas fa-utensils"></i>
+              </div>
+              <h3>Browse Menu</h3>
+              <p>Explore restaurants and their delicious menus</p>
+              <a href="#" class="btn btn-outline">View Restaurants</a>
+            </div>
+
+            <div class="action-card">
+              <div class="action-icon">
+                <i class="fas fa-redo-alt"></i>
+              </div>
+              <h3>Reorder</h3>
+              <p>Quickly reorder from your previous orders</p>
+              <a href="http://localhost:8084/orders/create" class="btn btn-outline">Reorder Now</a>
+            </div>
+
+            <div class="action-card">
+              <div class="action-icon">
+                <i class="fas fa-map-marked-alt"></i>
+              </div>
+              <h3>Track Order</h3>
+              <p>Track your current order in real-time</p>
+              <a href="http://localhost:8084/orders" class="btn btn-outline">Track Order</a>
+            </div>
+
+            <div class="action-card">
+              <div class="action-icon">
+                <i class="fas fa-headset"></i>
+              </div>
+              <h3>Support</h3>
+              <p>Need help? Contact our support team</p>
+              <a href="#" class="btn btn-outline">Get Help</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="recent-orders">
+          <div class="section-header">
+            <h2>Recent Orders</h2>
+            <a href="http://localhost:8084/orders" class="btn btn-link">View All</a>
+          </div>
+
+          <div class="orders-list">
+            <div class="order-item">
+              <div class="order-info">
+                <div class="restaurant-name">Pizza Palace</div>
+                <div class="order-details">Margherita Pizza, Garlic Bread</div>
+                <div class="order-date">2 days ago</div>
+              </div>
+              <div class="order-status status-delivered">
+                <i class="fas fa-check-circle"></i>
+                Delivered
+              </div>
+              <div class="order-amount">$24.99</div>
+              <div class="order-actions">
+                <a href="http://localhost:8084/orders/create" class="btn btn-sm btn-outline">Reorder</a>
+                <button class="btn btn-sm btn-outline">Rate</button>
+              </div>
+            </div>
+
+            <div class="order-item">
+              <div class="order-info">
+                <div class="restaurant-name">Burger Barn</div>
+                <div class="order-details">Classic Burger, Fries, Coke</div>
+                <div class="order-date">1 week ago</div>
+              </div>
+              <div class="order-status status-delivered">
+                <i class="fas fa-check-circle"></i>
+                Delivered
+              </div>
+              <div class="order-amount">$18.50</div>
+              <div class="order-actions">
+                <a href="http://localhost:8084/orders/create" class="btn btn-sm btn-outline">Reorder</a>
+                <button class="btn btn-sm btn-outline">Rate</button>
+              </div>
+            </div>
+
+            <div class="order-item">
+              <div class="order-info">
+                <div class="restaurant-name">Sushi Express</div>
+                <div class="order-details">California Roll, Miso Soup</div>
+                <div class="order-date">2 weeks ago</div>
+              </div>
+              <div class="order-status status-delivered">
+                <i class="fas fa-check-circle"></i>
+                Delivered
+              </div>
+              <div class="order-amount">$32.75</div>
+              <div class="order-actions">
+                <a href="http://localhost:8084/orders/create" class="btn btn-sm btn-outline">Reorder</a>
+                <button class="btn btn-sm btn-outline">Rate</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      function toggleDropdown() {
+        const dropdown = document.getElementById("userDropdown");
+        dropdown.classList.toggle("show");
+      }
+
+      // Function to navigate to orders with user feedback
+      function goToOrders() {
+        // Show loading message
+        const originalContent = document.querySelector('.welcome-content h1').innerHTML;
+        document.querySelector('.welcome-content h1').innerHTML = '🍽️ Opening Order Management System...';
+        
+        // Add a temporary notification
+        const notification = document.createElement('div');
+        notification.innerHTML = `
+          <div style="position: fixed; top: 20px; right: 20px; background: #667eea; color: white; padding: 15px 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; animation: slideIn 0.3s ease;">
+            <i class="fas fa-info-circle"></i> Order Management will open in a new tab
+          </div>
+        `;
+        document.body.appendChild(notification);
+        
+        // Remove notification after 3 seconds
+        setTimeout(() => {
+          document.body.removeChild(notification);
+          document.querySelector('.welcome-content h1').innerHTML = originalContent;
+        }, 3000);
+        
+        return true; // Allow the link to proceed
+      }
+
+      // Add CSS for notification animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideIn {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      // Close dropdown when clicking outside
+      document.addEventListener("click", function (event) {
+        const dropdown = document.getElementById("userDropdown");
+        const toggle = document.querySelector(".dropdown-toggle");
+
+        if (!toggle.contains(event.target)) {
+          dropdown.classList.remove("show");
+        }
+      });
+
+      // Auto-hide flash messages
+      document.addEventListener("DOMContentLoaded", function () {
+        const alerts = document.querySelectorAll(".alert");
+        alerts.forEach((alert) => {
+          setTimeout(() => {
+            alert.style.opacity = "0";
+            setTimeout(() => {
+              alert.remove();
+            }, 300);
+          }, 5000);
+        });
+      });
+    </script>
+  </body>
+</html>

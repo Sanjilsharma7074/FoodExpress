@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Service - Microservices Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+      .dashboard-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .service-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease;
+      }
+
+      .service-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .service-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e1e5e9;
+      }
+
+      .service-icon {
+        font-size: 24px;
+        margin-right: 10px;
+      }
+
+      .service-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+      }
+
+      .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #3498db;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #7f8c8d;
+        text-transform: uppercase;
+      }
+
+      .service-status {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .status-connected {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .status-error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .order-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        grid-column: span 2;
+      }
+
+      .service-interaction {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e8f5e8;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+      }
+
+      .quick-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      .action-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        background: #3498db;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        transition: all 0.2s ease;
+      }
+
+      .action-btn:hover {
+        background: #2980b9;
+        transform: translateY(-1px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🍕 Food Delivery - Order Service Dashboard</h1>
+        <p>Comprehensive microservices integration overview</p>
+        <div class="nav-links">
+          <a th:href="@{/orders}" class="nav-link">📋 Orders List</a>
+          <a th:href="@{/orders/dashboard}" class="nav-link active"
+            >📊 Dashboard</a
+          >
+          <a href="http://localhost:8761" class="nav-link" target="_blank"
+            >🔍 Eureka Registry</a
+          >
+        </div>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+      <div th:if="${dashboardData}" class="dashboard-container">
+        <!-- Order Service Summary -->
+        <div class="service-card order-summary">
+          <div class="service-header">
+            <span class="service-icon">📦</span>
+            <span class="service-title">Order Service (Port 8084)</span>
+            <span
+              class="service-status status-connected"
+              style="margin-left: auto"
+              >CONNECTED</span
+            >
+          </div>
+          <div class="stats-grid" th:if="${dashboardData.orderStats}">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.orderStats.totalOrders}"
+              >
+                0
+              </div>
+              <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.orderStats.pendingOrders}"
+              >
+                0
+              </div>
+              <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.orderStats.confirmedOrders}"
+              >
+                0
+              </div>
+              <div class="stat-label">Confirmed</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.orderStats.deliveredOrders}"
+              >
+                0
+              </div>
+              <div class="stat-label">Delivered</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a th:href="@{/orders}" class="action-btn">View All Orders</a>
+            <a th:href="@{/orders/create}" class="action-btn">Create Order</a>
+          </div>
+        </div>
+
+        <!-- User Service -->
+        <div class="service-card">
+          <div class="service-header">
+            <span class="service-icon">👤</span>
+            <span class="service-title">User Service (Port 8082)</span>
+            <span
+              th:class="${dashboardData.userStats != null ? 'service-status status-connected' : 'service-status status-error'}"
+            >
+              <span
+                th:text="${dashboardData.userStats != null ? 'CONNECTED' : 'DISCONNECTED'}"
+                >UNKNOWN</span
+              >
+            </span>
+          </div>
+          <div th:if="${dashboardData.userStats}" class="stats-grid">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.userStats.activeUsers ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.userStats.newUsersThisMonth ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">New This Month</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a href="http://localhost:8082" class="action-btn" target="_blank"
+              >Visit User Service</a
+            >
+            <a
+              href="http://localhost:8082/api/users"
+              class="action-btn"
+              target="_blank"
+              >API Endpoint</a
+            >
+          </div>
+        </div>
+
+        <!-- Restaurant Service -->
+        <div class="service-card">
+          <div class="service-header">
+            <span class="service-icon">🍽️</span>
+            <span class="service-title">Restaurant Service (Port 8083)</span>
+            <span
+              th:class="${dashboardData.restaurantStats != null ? 'service-status status-connected' : 'service-status status-error'}"
+            >
+              <span
+                th:text="${dashboardData.restaurantStats != null ? 'CONNECTED' : 'DISCONNECTED'}"
+                >UNKNOWN</span
+              >
+            </span>
+          </div>
+          <div th:if="${dashboardData.restaurantStats}" class="stats-grid">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.restaurantStats.totalRestaurants ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Total Restaurants</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.restaurantStats.activeRestaurants ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Active</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a href="http://localhost:8083" class="action-btn" target="_blank"
+              >Visit Restaurant Service</a
+            >
+            <a
+              href="http://localhost:8083/api/restaurants"
+              class="action-btn"
+              target="_blank"
+              >API Endpoint</a
+            >
+          </div>
+        </div>
+
+        <!-- Menu Service -->
+        <div class="service-card">
+          <div class="service-header">
+            <span class="service-icon">📋</span>
+            <span class="service-title">Menu Service (Port 8087)</span>
+            <span
+              th:class="${dashboardData.menuStats != null ? 'service-status status-connected' : 'service-status status-error'}"
+            >
+              <span
+                th:text="${dashboardData.menuStats != null ? 'CONNECTED' : 'DISCONNECTED'}"
+                >UNKNOWN</span
+              >
+            </span>
+          </div>
+          <div th:if="${dashboardData.menuStats}" class="stats-grid">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.menuStats.totalMenuItems ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Menu Items</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.menuStats.availableItems ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Available</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a href="http://localhost:8087" class="action-btn" target="_blank"
+              >Visit Menu Service</a
+            >
+            <a
+              href="http://localhost:8087/api/menu-items"
+              class="action-btn"
+              target="_blank"
+              >API Endpoint</a
+            >
+          </div>
+        </div>
+
+        <!-- Payment Service -->
+        <div class="service-card">
+          <div class="service-header">
+            <span class="service-icon">💳</span>
+            <span class="service-title">Payment Service (Port 8088)</span>
+            <span
+              th:class="${dashboardData.paymentStats != null ? 'service-status status-connected' : 'service-status status-error'}"
+            >
+              <span
+                th:text="${dashboardData.paymentStats != null ? 'CONNECTED' : 'DISCONNECTED'}"
+                >UNKNOWN</span
+              >
+            </span>
+          </div>
+          <div th:if="${dashboardData.paymentStats}" class="stats-grid">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.paymentStats.totalTransactions ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.paymentStats.successfulPayments ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Successful</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a href="http://localhost:8088" class="action-btn" target="_blank"
+              >Visit Payment Service</a
+            >
+            <a
+              href="http://localhost:8088/api/payments"
+              class="action-btn"
+              target="_blank"
+              >API Endpoint</a
+            >
+          </div>
+        </div>
+
+        <!-- Delivery Service -->
+        <div class="service-card">
+          <div class="service-header">
+            <span class="service-icon">🚚</span>
+            <span class="service-title">Delivery Service (Port 8086)</span>
+            <span
+              th:class="${dashboardData.deliveryStats != null ? 'service-status status-connected' : 'service-status status-error'}"
+            >
+              <span
+                th:text="${dashboardData.deliveryStats != null ? 'CONNECTED' : 'DISCONNECTED'}"
+                >UNKNOWN</span
+              >
+            </span>
+          </div>
+          <div th:if="${dashboardData.deliveryStats}" class="stats-grid">
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.deliveryStats.totalDeliveries ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Total Deliveries</div>
+            </div>
+            <div class="stat-item">
+              <div
+                class="stat-number"
+                th:text="${dashboardData.deliveryStats.activeDrivers ?: '0'}"
+              >
+                0
+              </div>
+              <div class="stat-label">Active Drivers</div>
+            </div>
+          </div>
+          <div class="quick-actions">
+            <a href="http://localhost:8086" class="action-btn" target="_blank"
+              >Visit Delivery Service</a
+            >
+            <a
+              href="http://localhost:8086/api/deliveries"
+              class="action-btn"
+              target="_blank"
+              >API Endpoint</a
+            >
+          </div>
+        </div>
+
+        <!-- Service Interaction Status -->
+        <div
+          th:if="${dashboardData.serviceInteraction}"
+          class="service-interaction"
+          style="grid-column: span 2"
+        >
+          <h3>🔄 Microservices Communication Status</h3>
+          <p th:text="${dashboardData.serviceInteraction}">
+            Service interaction status
+          </p>
+          <small
+            >Last updated:
+            <span th:text="${dashboardData.timestamp}">timestamp</span></small
+          >
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>
+          🍕 Food Delivery Order Service - Comprehensive Microservices
+          Integration
+        </p>
+        <p>Built with Spring Boot, Spring Cloud, Eureka Service Discovery</p>
+      </div>
+    </div>
+
+    <script>
+      // Auto-refresh dashboard every 30 seconds
+      setTimeout(function () {
+        window.location.reload();
+      }, 30000);
+
+      // Add click animations
+      document.querySelectorAll(".service-card").forEach((card) => {
+        card.addEventListener("click", function (e) {
+          if (!e.target.closest(".action-btn")) {
+            this.style.transform = "scale(0.98)";
+            setTimeout(() => {
+              this.style.transform = "";
+            }, 150);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

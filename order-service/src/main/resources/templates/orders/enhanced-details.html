@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enhanced Order Details - Order Service</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+      .details-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding: 20px;
+      }
+
+      .detail-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e1e5e9;
+      }
+
+      .card-icon {
+        font-size: 20px;
+        margin-right: 10px;
+      }
+
+      .card-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-left: auto;
+      }
+
+      .status-pending {
+        background: #fff3cd;
+        color: #856404;
+      }
+      .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-preparing {
+        background: #cce5ff;
+        color: #004080;
+      }
+      .status-out_for_delivery {
+        background: #f0e6ff;
+        color: #6600cc;
+      }
+      .status-delivered {
+        background: #d4edda;
+        color: #155724;
+      }
+      .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+      }
+
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid #f1f1f1;
+      }
+
+      .info-label {
+        font-weight: bold;
+        color: #555;
+      }
+
+      .info-value {
+        color: #333;
+      }
+
+      .order-items {
+        grid-column: span 2;
+      }
+
+      .item-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+      }
+
+      .item-details {
+        flex: 1;
+      }
+
+      .item-name {
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .item-price {
+        color: #27ae60;
+        font-weight: bold;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        display: inline-block;
+        text-align: center;
+      }
+
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-success {
+        background: #27ae60;
+        color: white;
+      }
+
+      .btn-warning {
+        background: #f39c12;
+        color: white;
+      }
+
+      .btn-danger {
+        background: #e74c3c;
+        color: white;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .service-data {
+        background: #e8f5e8;
+        border-left: 4px solid #27ae60;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 4px;
+      }
+
+      .no-data {
+        color: #7f8c8d;
+        font-style: italic;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .timeline {
+        position: relative;
+        padding-left: 30px;
+      }
+
+      .timeline:before {
+        content: "";
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #3498db;
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 15px;
+        background: white;
+        padding: 10px;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .timeline-item:before {
+        content: "";
+        position: absolute;
+        left: -23px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #3498db;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🍕 Enhanced Order Details</h1>
+        <p>Complete order information with microservice integration</p>
+        <div class="nav-links">
+          <a th:href="@{/orders}" class="nav-link">📋 Orders List</a>
+          <a th:href="@{/orders/dashboard}" class="nav-link">📊 Dashboard</a>
+          <a th:href="@{/orders/{id}(id=${order.id})}" class="nav-link"
+            >📄 Basic View</a
+          >
+        </div>
+      </div>
+
+      <!-- Flash Messages -->
+      <div
+        th:if="${success}"
+        class="alert alert-success"
+        th:text="${success}"
+      ></div>
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+      <div th:if="${orderData}" class="details-container">
+        <!-- Order Information -->
+        <div class="detail-card">
+          <div class="card-header">
+            <span class="card-icon">📦</span>
+            <span class="card-title">Order Information</span>
+            <span
+              th:class="'status-badge status-' + ${order.status.name().toLowerCase()}"
+              th:text="${order.status}"
+              >Status</span
+            >
+          </div>
+          <div class="info-row">
+            <span class="info-label">Order ID:</span>
+            <span class="info-value" th:text="${order.id}">#1</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Total Amount:</span>
+            <span class="info-value" th:text="'$' + ${order.totalAmount}"
+              >$0.00</span
+            >
+          </div>
+          <div class="info-row">
+            <span class="info-label">Delivery Address:</span>
+            <span class="info-value" th:text="${order.deliveryAddress}"
+              >Address</span
+            >
+          </div>
+          <div class="info-row">
+            <span class="info-label">Notes:</span>
+            <span class="info-value" th:text="${order.notes ?: 'No notes'}"
+              >Notes</span
+            >
+          </div>
+          <div class="info-row">
+            <span class="info-label">Created:</span>
+            <span class="info-value" th:text="${order.createdAt}">Date</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Updated:</span>
+            <span class="info-value" th:text="${order.updatedAt}">Date</span>
+          </div>
+        </div>
+
+        <!-- User Information -->
+        <div class="detail-card">
+          <div class="card-header">
+            <span class="card-icon">👤</span>
+            <span class="card-title">Customer Information</span>
+          </div>
+          <div th:if="${user}" class="service-data">
+            <div class="info-row">
+              <span class="info-label">User ID:</span>
+              <span class="info-value" th:text="${user.id}">ID</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Name:</span>
+              <span class="info-value" th:text="${user.name}">Name</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Email:</span>
+              <span class="info-value" th:text="${user.email}">Email</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Phone:</span>
+              <span class="info-value" th:text="${user.phone}">Phone</span>
+            </div>
+          </div>
+          <div th:unless="${user}" class="no-data">
+            User service data unavailable
+          </div>
+        </div>
+
+        <!-- Restaurant Information -->
+        <div class="detail-card">
+          <div class="card-header">
+            <span class="card-icon">🍽️</span>
+            <span class="card-title">Restaurant Information</span>
+          </div>
+          <div th:if="${restaurant}" class="service-data">
+            <div class="info-row">
+              <span class="info-label">Restaurant:</span>
+              <span class="info-value" th:text="${restaurant.name}">Name</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Cuisine:</span>
+              <span class="info-value" th:text="${restaurant.cuisine}"
+                >Cuisine</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">Address:</span>
+              <span class="info-value" th:text="${restaurant.address}"
+                >Address</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">Rating:</span>
+              <span class="info-value" th:text="${restaurant.rating} + ' ⭐'"
+                >Rating</span
+              >
+            </div>
+          </div>
+          <div th:unless="${restaurant}" class="no-data">
+            Restaurant service data unavailable
+          </div>
+        </div>
+
+        <!-- Payment Information -->
+        <div class="detail-card">
+          <div class="card-header">
+            <span class="card-icon">💳</span>
+            <span class="card-title">Payment Information</span>
+          </div>
+          <div th:if="${payment}" class="service-data">
+            <div class="info-row">
+              <span class="info-label">Payment ID:</span>
+              <span class="info-value" th:text="${payment.id}">ID</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status:</span>
+              <span class="info-value" th:text="${payment.status}">Status</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Method:</span>
+              <span class="info-value" th:text="${payment.paymentMethod}"
+                >Method</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">Transaction ID:</span>
+              <span class="info-value" th:text="${payment.transactionId}"
+                >TXN ID</span
+              >
+            </div>
+          </div>
+          <div th:unless="${payment}" class="no-data">
+            <p>Payment service data unavailable</p>
+            <form
+              th:action="@{/orders/{id}/process-payment(id=${order.id})}"
+              method="post"
+              style="margin-top: 10px"
+            >
+              <div style="margin-bottom: 10px">
+                <select
+                  name="paymentMethod"
+                  class="form-control"
+                  style="width: 100%; padding: 8px"
+                >
+                  <option value="Credit Card">Credit Card</option>
+                  <option value="Digital Wallet">Digital Wallet</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+              </div>
+              <div style="margin-bottom: 10px">
+                <input
+                  type="text"
+                  name="cardNumber"
+                  placeholder="Card Number"
+                  class="form-control"
+                  style="width: 100%; padding: 8px"
+                />
+              </div>
+              <button type="submit" class="btn btn-success" style="width: 100%">
+                Process Payment
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Delivery Information -->
+        <div class="detail-card">
+          <div class="card-header">
+            <span class="card-icon">🚚</span>
+            <span class="card-title">Delivery Information</span>
+          </div>
+          <div th:if="${delivery}" class="service-data">
+            <div class="info-row">
+              <span class="info-label">Delivery ID:</span>
+              <span class="info-value" th:text="${delivery.id}">ID</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Driver:</span>
+              <span class="info-value" th:text="${delivery.driverName}"
+                >Driver</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">Status:</span>
+              <span class="info-value" th:text="${delivery.status}"
+                >Status</span
+              >
+            </div>
+            <div class="info-row">
+              <span class="info-label">Estimated Time:</span>
+              <span class="info-value" th:text="${delivery.estimatedTime}"
+                >ETA</span
+              >
+            </div>
+          </div>
+          <div th:unless="${delivery}" class="no-data">
+            <p>Delivery service data unavailable</p>
+            <form
+              th:action="@{/orders/{id}/assign-delivery(id=${order.id})}"
+              method="post"
+              th:if="${order.status.name() == 'PREPARING'}"
+              style="margin-top: 10px"
+            >
+              <button type="submit" class="btn btn-primary" style="width: 100%">
+                Assign Delivery
+              </button>
+            </form>
+            <div
+              th:unless="${order.status.name() == 'PREPARING'}"
+              style="color: #888; font-style: italic; text-align: center"
+            >
+              Order must be in PREPARING status to assign delivery
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="detail-card order-items">
+          <div class="card-header">
+            <span class="card-icon">🍕</span>
+            <span class="card-title">Order Items</span>
+          </div>
+          <div class="item-list">
+            <div th:each="item : ${order.orderItems}" class="order-item">
+              <div class="item-details">
+                <div class="item-name" th:text="${item.itemName}">
+                  Item Name
+                </div>
+                <div>Quantity: <span th:text="${item.quantity}">1</span></div>
+                <div th:if="${item.specialInstructions}">
+                  Notes:
+                  <span th:text="${item.specialInstructions}">Notes</span>
+                </div>
+              </div>
+              <div class="item-price" th:text="'$' + ${item.subtotal}">
+                $0.00
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Order Timeline -->
+        <div class="detail-card" style="grid-column: span 2">
+          <div class="card-header">
+            <span class="card-icon">⏱️</span>
+            <span class="card-title">Order Timeline</span>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <strong>Order Created</strong>
+              <div th:text="${order.createdAt}">Created time</div>
+            </div>
+            <div th:if="${payment}" class="timeline-item">
+              <strong>Payment Processed</strong>
+              <div th:text="'Status: ' + ${payment.status}">Payment status</div>
+            </div>
+            <div th:if="${delivery}" class="timeline-item">
+              <strong>Delivery Assigned</strong>
+              <div th:text="'Driver: ' + ${delivery.driverName}">
+                Delivery info
+              </div>
+            </div>
+            <div class="timeline-item">
+              <strong>Current Status</strong>
+              <div th:text="${order.status}">Current status</div>
+              <small th:text="'Last updated: ' + ${order.updatedAt}"
+                >Updated time</small
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="detail-card" style="grid-column: span 2">
+          <div class="card-header">
+            <span class="card-icon">⚡</span>
+            <span class="card-title">Quick Actions</span>
+          </div>
+          <div class="action-buttons">
+            <a th:href="@{/orders}" class="btn btn-primary">← Back to Orders</a>
+            <a th:href="@{/orders/{id}(id=${order.id})}" class="btn btn-primary"
+              >Basic View</a
+            >
+
+            <form
+              th:if="${order.status.name() == 'PENDING'}"
+              th:action="@{/orders/{id}/status(id=${order.id})}"
+              method="post"
+              style="display: inline"
+            >
+              <input type="hidden" name="status" value="CONFIRMED" />
+              <button type="submit" class="btn btn-success">
+                Confirm Order
+              </button>
+            </form>
+
+            <form
+              th:if="${order.status.name() == 'CONFIRMED'}"
+              th:action="@{/orders/{id}/status(id=${order.id})}"
+              method="post"
+              style="display: inline"
+            >
+              <input type="hidden" name="status" value="PREPARING" />
+              <button type="submit" class="btn btn-warning">
+                Start Preparing
+              </button>
+            </form>
+
+            <form
+              th:if="${order.status.name() == 'OUT_FOR_DELIVERY'}"
+              th:action="@{/orders/{id}/status(id=${order.id})}"
+              method="post"
+              style="display: inline"
+            >
+              <input type="hidden" name="status" value="DELIVERED" />
+              <button type="submit" class="btn btn-success">
+                Mark Delivered
+              </button>
+            </form>
+
+            <form
+              th:if="${order.status.name() == 'PENDING' or order.status.name() == 'CONFIRMED'}"
+              th:action="@{/orders/{id}/cancel(id=${order.id})}"
+              method="post"
+              style="display: inline"
+            >
+              <button
+                type="submit"
+                class="btn btn-danger"
+                onclick="return confirm('Are you sure?')"
+              >
+                Cancel Order
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div th:if="${error and !orderData}" class="alert alert-error">
+        <h3>Error Loading Order Details</h3>
+        <p th:text="${error}">Error message</p>
+        <a th:href="@{/orders}" class="btn btn-primary">← Back to Orders</a>
+      </div>
+
+      <div class="footer">
+        <p>
+          🍕 Food Delivery Order Service - Enhanced with Microservices
+          Integration
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

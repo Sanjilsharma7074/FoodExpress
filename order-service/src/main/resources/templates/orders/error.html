@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Error - Order Service</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <style>
+      .error-container {
+        text-align: center;
+        padding: 50px 20px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .error-icon {
+        font-size: 80px;
+        color: #e74c3c;
+        margin-bottom: 20px;
+      }
+
+      .error-title {
+        color: #e74c3c;
+        font-size: 32px;
+        margin-bottom: 15px;
+      }
+
+      .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border-left: 4px solid #e74c3c;
+      }
+
+      .error-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        display: inline-block;
+      }
+
+      .btn-primary {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-secondary {
+        background: #95a5a6;
+        color: white;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .service-status {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+      }
+
+      .service-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin: 20px 0;
+      }
+
+      .service-link {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        text-decoration: none;
+        color: #333;
+        transition: background 0.2s ease;
+      }
+
+      .service-link:hover {
+        background: #e9ecef;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🍕 Order Service</h1>
+        <div class="nav-links">
+          <a th:href="@{/orders}" class="nav-link">📋 Orders List</a>
+          <a th:href="@{/orders/dashboard}" class="nav-link">📊 Dashboard</a>
+        </div>
+      </div>
+
+      <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h2 class="error-title">Oops! Something went wrong</h2>
+
+        <div th:if="${error}" class="error-message">
+          <h3>Error Details:</h3>
+          <p th:text="${error}">An unexpected error occurred</p>
+        </div>
+
+        <div th:unless="${error}" class="error-message">
+          <h3>Unknown Error</h3>
+          <p>An unexpected error occurred while processing your request.</p>
+        </div>
+
+        <div class="service-status">
+          <h3>🔧 Troubleshooting</h3>
+          <p>
+            This error might be related to microservice communication issues.
+            Please check:
+          </p>
+          <ul style="text-align: left; display: inline-block">
+            <li>All microservices are running and registered with Eureka</li>
+            <li>Network connectivity between services</li>
+            <li>Service endpoints are accessible</li>
+            <li>Database connections are working</li>
+          </ul>
+        </div>
+
+        <div class="service-links">
+          <a href="http://localhost:8761" class="service-link" target="_blank">
+            🔍 Eureka Registry<br />
+            <small>Check service status</small>
+          </a>
+          <a href="http://localhost:8082" class="service-link" target="_blank">
+            👤 User Service<br />
+            <small>Port 8082</small>
+          </a>
+          <a href="http://localhost:8083" class="service-link" target="_blank">
+            🍽️ Restaurant Service<br />
+            <small>Port 8083</small>
+          </a>
+          <a href="http://localhost:8087" class="service-link" target="_blank">
+            📋 Menu Service<br />
+            <small>Port 8087</small>
+          </a>
+          <a href="http://localhost:8088" class="service-link" target="_blank">
+            💳 Payment Service<br />
+            <small>Port 8088</small>
+          </a>
+          <a href="http://localhost:8086" class="service-link" target="_blank">
+            🚚 Delivery Service<br />
+            <small>Port 8086</small>
+          </a>
+        </div>
+
+        <div class="error-actions">
+          <a th:href="@{/orders}" class="btn btn-primary">🏠 Go to Orders</a>
+          <a th:href="@{/orders/dashboard}" class="btn btn-primary"
+            >📊 View Dashboard</a
+          >
+          <button onclick="history.back()" class="btn btn-secondary">
+            ← Go Back
+          </button>
+          <button onclick="window.location.reload()" class="btn btn-secondary">
+            🔄 Retry
+          </button>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>🍕 Food Delivery Order Service</p>
+        <p>If the problem persists, please contact system administrator</p>
+      </div>
+    </div>
+
+    <script>
+      // Auto-reload page after 30 seconds if it's a connectivity issue
+      setTimeout(function () {
+        if (confirm("Would you like to retry loading the page?")) {
+          window.location.reload();
+        }
+      }, 30000);
+    </script>
+  </body>
+</html>

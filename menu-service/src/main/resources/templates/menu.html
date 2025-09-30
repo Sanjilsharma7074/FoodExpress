@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu for Restaurant [[${restaurantId}]]</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <h1>Menu for Restaurant <span th:text="${restaurantId}"></span></h1>
+    </header>
+    <main>
+        <div class="menu-container">
+            <div class="menu-item" th:each="item : ${menuItems}">
+                <h2 th:text="${item.name}">Item Name</h2>
+                <p th:text="${item.description}">Item Description</p>
+                <p><strong>Price:</strong> $<span th:text="${item.price}">0.00</span></p>
+                <p th:class="${item.available} ? 'available' : 'not-available'"
+                   th:text="${item.available} ? 'Available' : 'Not Available'"></p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
